@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>استغفار</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#163D35"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="icons/icon-192.png"><script src="config.js"></script><script src="platform.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Amiri+Quran&display=swap" rel="stylesheet">
+<style>
+:root{--g1:#163D35;--g2:#286A56;--bg:#F7F5EF;--gold:#C5A56A;--card:#fff;--tx:#1d2a26;--mu:#7a847f;--ln:#e7e3d8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a17;--card:#172622;--tx:#eee9dc;--mu:#98a39d;--ln:#26382f}}
+:root[data-theme="dark"]{--bg:#0f1a17;--card:#172622;--tx:#eee9dc;--mu:#98a39d;--ln:#26382f}
+.ay{font-family:"Amiri Quran",serif;line-height:2.5;text-align:justify}.vid{position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;margin-bottom:6px}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;font-family:Tajawal,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--tx);min-height:100vh;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:560px;margin:auto;padding:16px}
+h2{font-size:18px;margin:6px 0 12px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:16px;margin-bottom:12px}
+.hero{background:linear-gradient(160deg,var(--g1),var(--g2));color:#fff;border:0;text-align:center}
+.hero small{opacity:.8}
+.big{font-size:48px;font-weight:800;color:var(--gold)}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:14px;font-size:16px;font-weight:700;background:var(--g2);color:#fff;cursor:pointer}
+.btn.alt{background:transparent;color:var(--g2);border:1px solid var(--g2)}
+.tap{width:170px;height:170px;border-radius:50%;border:6px solid rgba(197,165,106,.6);background:var(--gold);color:var(--g1);font-size:30px;font-weight:800;margin:14px auto;display:block;cursor:pointer;transition:transform .08s}
+.tap:active{transform:scale(.94)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chip{border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:20px;padding:7px 14px;font-size:14px;cursor:pointer}
+.chip.on{background:var(--g2);color:#fff;border-color:var(--g2)}
+.hero .chip{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)}
+.bar{height:10px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:9px;transition:width .3s}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln)}
+.row:last-child{border:0}.row b{flex:1}.rk{width:30px;text-align:center;font-weight:800;color:var(--gold)}
+.row.me{background:rgba(40,106,86,.1);border-radius:12px;padding:10px}
+.mu{color:var(--mu);font-size:13px}
+input,textarea,select{width:100%;border:1px solid var(--ln);background:var(--bg);color:var(--tx);border-radius:12px;padding:11px;font-size:15px;margin:5px 0}
+nav{position:fixed;bottom:0;inset-inline:0;background:var(--card);border-top:1px solid var(--ln);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;background:none;border:0;color:var(--mu);font-size:12px;padding:6px;cursor:pointer}
+nav button.on{color:var(--g2);font-weight:800}nav span{display:block;font-size:20px}
+.tag{background:var(--bg);border-radius:10px;padding:2px 9px;font-size:12px;color:var(--g2)}
+.pod{display:flex;gap:8px;align-items:flex-end;justify-content:center;margin-bottom:10px}
+.pod div{flex:1;text-align:center;border-radius:14px;padding:10px 4px;background:var(--card);border:1px solid var(--ln)}
+.pod .p1{padding-bottom:26px;border-color:var(--gold)}
+#toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));inset-inline:0;margin:auto;width:max-content;max-width:90%;background:var(--g1);color:#fff;padding:10px 18px;border-radius:20px;display:none;z-index:9}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<div class="wrap" id="app"></div>
+<nav id="nav"></nav>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('ar-EG');
+const dkey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const AYAT=['﴿فَقُلْتُ اسْتَغْفِرُوا رَبَّكُمْ إِنَّهُ كَانَ غَفَّارًا﴾','«أستغفر الله العظيم وأتوب إليه»','﴿وَمَا كَانَ اللَّهُ مُعَذِّبَهُمْ وَهُمْ يَسْتَغْفِرُونَ﴾','«رب اغفر لي وتب علي إنك أنت التواب الرحيم»'];
+const TABS=[['home','🌙','الرئيسية'],['rank','🏆','المنافسة'],['groups','👥','المجموعات'],['fruits','🌿','الثمار'],['me','👤','حسابي']];
+let tab='home',db=null,uid=null,me=null,users=[],groups=[],posts=[],period='day',gview=null,cat='الكل',saveT=null,offline=false;
+const CATS=['طمأنينة','رزق','توبة','دعاء','تجربة','تأمل'];
+function applyTheme(){const t=localStorage.getItem('ist_theme')||'auto';if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t)}
+function isDark(){const t=localStorage.getItem('ist_theme');return t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)}
+function toggleTheme(){localStorage.setItem('ist_theme',isDark()?'light':'dark');applyTheme();render()}
+applyTheme();
+const SUR=["الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس", "هود", "يوسف", "الرعد", "إبراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه", "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم", "لقمان", "السجدة", "الأحزاب", "سبأ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر", "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق", "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة", "الصف", "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج", "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الإنسان", "المرسلات", "النبأ", "النازعات", "عبس", "التكوير", "الانفطار", "المطففين", "الانشقاق", "البروج", "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد", "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات", "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر", "المسد", "الإخلاص", "الفلق", "الناس"];
+let qn=null,qd=null,qerr=false,qfs=+localStorage.getItem('ist_qfs')||26;
+async function openSurah(n){qn=n;qd=null;qerr=false;tab='quran';render();scrollTo(0,0);try{localStorage.setItem('ist_last',n)}catch(e){}
+ try{const r=await fetch('https://api.alquran.cloud/v1/surah/'+n+'/quran-uthmani');const j=await r.json();if(j.code!==200)throw 0;qd=j.data}catch(e){qerr=true}
+ if(qn===n)render()}
+function qf(v){document.querySelectorAll('#sl .row').forEach(r=>r.style.display=r.dataset.s.includes(v.trim())?'':'none')}
+function qfont(d){qfs=Math.min(48,Math.max(18,qfs+d));try{localStorage.setItem('ist_qfs',qfs)}catch(e){}render()}
+function quranV(){const back=`<button class="chip" onclick="go('home')">← رجوع</button>`;
+ if(qn===null){const l=+localStorage.getItem('ist_last');return back+`<h2 style="margin-top:12px">القرآن الكريم</h2>${l?`<button class="btn alt" onclick="openSurah(${l})">متابعة القراءة: سورة ${SUR[l-1]}</button><br>`:''}<input placeholder="ابحث عن سورة" oninput="qf(this.value)"><div class="card" id="sl">${SUR.map((s,i)=>`<div class="row" data-s="${s}" onclick="openSurah(${i+1})"><span class="rk">${fmt(i+1)}</span><b>${s}</b></div>`).join('')}</div>`}
+ const hd=`<button class="chip" onclick="qn=null;render()">← السور</button> <button class="chip" onclick="qfont(2)">أ+</button> <button class="chip" onclick="qfont(-2)">أ−</button><h2 style="margin-top:12px;text-align:center">سورة ${SUR[qn-1]}</h2>`;
+ if(qerr)return hd+`<div class="card"><p>تعذر التحميل. تحقق من الاتصال بالإنترنت (تُحفظ السورة بعد أول قراءة).</p><br><button class="btn" onclick="openSurah(${qn})">إعادة المحاولة</button></div>`;
+ if(!qd)return hd+'<p class="mu" style="text-align:center">جارٍ التحميل…</p>';
+ const a=qd.ayahs.map(x=>x.text);if(qn!==1&&qn!==9&&a[0]){const w=a[0].split(' ');if(w.length>4)a[0]=w.slice(4).join(' ')}
+ return hd+`<div class="card ay" style="font-size:${qfs}px">${qn!==1&&qn!==9?'<div style="text-align:center;color:var(--gold)">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>':''}${a.map((t,i)=>esc(t)+` <span style="color:var(--gold);font-size:.7em">﴿${fmt(i+1)}﴾</span>`).join(' ')}</div>
+<div style="display:flex;gap:8px">${qn<114?`<button class="btn alt" onclick="openSurah(${qn+1})">التالية ›</button>`:''}${qn>1?`<button class="btn alt" onclick="openSurah(${qn-1})">‹ السابقة</button>`:''}</div>`}
+let vids=[];try{vids=JSON.parse(localStorage.getItem('ist_vids'))||[]}catch(e){}
+function ytEmbed(u){let m=u.match(/[?&]list=([\w-]+)/);if(m)return'https://www.youtube.com/embed/videoseries?list='+m[1];m=u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);return m?'https://www.youtube.com/embed/'+m[1]:null}
+function svVids(){try{localStorage.setItem('ist_vids',JSON.stringify(vids))}catch(e){}}
+function addVid(){const e=ytEmbed($('#vu').value.trim());if(!e)return toast('رابط يوتيوب غير صالح');if(!vids.includes(e)){vids.unshift(e);svVids()}render()}
+function delVid(i){vids.splice(i,1);svVids();render()}
+function videosV(){const def=window.YT_PLAYLIST?['https://www.youtube.com/embed/videoseries?list='+window.YT_PLAYLIST]:[];
+ return `<button class="chip" onclick="go('home')">← رجوع</button><h2 style="margin-top:12px">مرئيات</h2>
+<a class="btn alt" style="text-align:center;text-decoration:none;margin-bottom:12px" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent('محمد حجازي')}">ابحث عن «محمد حجازي» في يوتيوب</a>
+<div class="card"><b>أضف فيديو أو قائمة تشغيل</b><input id="vu" placeholder="الصق رابط يوتيوب هنا"><br><button class="btn" onclick="addVid()">إضافة</button></div>
+${def.map(u=>`<div class="vid"><iframe src="${u}" loading="lazy" allowfullscreen></iframe></div>`).join('')}
+${vids.map((u,i)=>`<div class="vid"><iframe src="${esc(u)}" loading="lazy" allowfullscreen></iframe></div><button class="chip" style="margin-bottom:14px" onclick="delVid(${i})">حذف</button>`).join('')||(def.length?'':'<p class="mu">لم تُضف مقاطع بعد.</p>')}`}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
+function blank(){return{name:'',total:0,days:{},goal:1000,anon:false,hidden:false,groups:[],joined:Date.now()}}
+function loadLocal(){try{return JSON.parse(localStorage.getItem('ist_me'))}catch(e){return null}}
+function saveLocal(){try{localStorage.setItem('ist_me',JSON.stringify(me))}catch(e){}}
+function persist(){saveLocal();clearTimeout(saveT);saveT=setTimeout(async()=>{if(!db||!uid)return;try{await db.collection('users').doc(uid).set(me)}catch(e){offline=true}},700)}
+function add(n){n=Math.floor(n);if(!(n>0)||n>1000000)return toast('أدخل عددًا صحيحًا');const k=dkey();me.days[k]=(me.days[k]||0)+n;me.total=(me.total||0)+n;persist();render()}
+const today=u=>(u.days||{})[dkey()]||0;
+function sumDays(u,n){let s=0;for(let i=0;i<n;i++){const d=new Date();d.setDate(d.getDate()-i);s+=(u.days||{})[dkey(d)]||0}return s}
+const score=(u,p)=>p==='day'?today(u):p==='week'?sumDays(u,7):p==='month'?sumDays(u,30):(u.total||0);
+function best(u){return Math.max(0,...Object.values(u.days||{}))}
+function shown(u){return u.anon?('مستغفر '+String(u.id).slice(-3)):(u.name||'مجهول')}
+function rankList(list,p){return list.filter(u=>!u.hidden||u.id===uid).map(u=>({...u,s:score(u,p)})).sort((a,b)=>b.s-a.s)}
+function render(){
+ $('#nav').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="go('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join('');
+ if(!me){$('#app').innerHTML=welcome();return}
+ const v={home,rank,groups:groupsV,fruits,me:meV,quran:quranV,videos:videosV}[tab];$('#app').innerHTML=v();
+}
+function go(t){tab=t;gview=null;render();scrollTo(0,0)}
+function welcome(){return `<div class="card hero" style="margin-top:40px"><div class="big" style="font-size:40px">استغفار</div><p>وفي كثرة الاستغفار حياةٌ للقلوب</p></div>
+<div class="card"><h2>مرحبًا بك</h2><p class="mu">اختر اسمك أو اسمًا مستعارًا. تنافسٌ في الخير، بلا تفاخر.</p><input id="nm" maxlength="24" placeholder="الاسم"><br><br><button class="btn" onclick="start()">دخول بالاسم</button>${window.FIREBASE_CONFIG?`<br><button class="btn alt" onclick="connect('google')">الدخول بحساب Google</button>`:''}</div>`}
+async function start(){const n=$('#nm').value.trim();if(!n)return toast('اكتب اسمًا');connect('name',n)}
+function logout(){if(!confirm('تسجيل الخروج؟'))return;['ist_me','ist_mode'].forEach(k=>localStorage.removeItem(k));location.reload()}
+function home(){const t=today(me),g=me.goal||1000,pc=Math.min(100,Math.round(t/g*100));
+ const lst=rankList(users,'day'),idx=lst.findIndex(u=>u.id===uid);
+ return `<div style="display:flex;justify-content:space-between;align-items:center"><div><p class="mu">السلام عليكم</p><h2>${esc(me.name)} 🌿</h2></div><button class="chip" onclick="toggleTheme()">${isDark()?'☀️ فاتح':'🌙 داكن'}</button></div>
+<div class="card hero"><small>استغفار اليوم</small><div class="big">${fmt(t)}</div>
+<div class="bar"><i style="width:${pc}%"></i></div><small>${pc}% من هدفك (${fmt(g)})</small>
+<button class="tap" onclick="add(1)">استغفر</button>
+<div class="chips">${[100,500,1000,5000,10000].map(n=>`<button class="chip" onclick="add(${n})">+${fmt(n)}</button>`).join('')}</div><br>
+<div class="chips"><input id="cu" type="number" inputmode="numeric" placeholder="عدد مخصص" style="width:140px;background:#fff;color:#000"><button class="chip" onclick="add(+$('#cu').value);">سجّل</button></div></div>
+<div class="card"><div style="display:flex;justify-content:space-around;text-align:center"><div><b>${fmt(me.total)}</b><div class="mu">الإجمالي</div></div><div><b>${idx>=0?fmt(idx+1):'-'}</b><div class="mu">ترتيبك اليوم</div></div><div><b>${fmt(lst.length)}</b><div class="mu">مشاركون</div></div></div></div>
+<div style="display:flex;gap:10px;margin-bottom:12px"><button class="btn alt" onclick="qn=null;go('quran')">📖 القرآن الكريم</button><button class="btn alt" onclick="go('videos')">▶️ مرئيات</button></div><div class="card" style="text-align:center"><div class="mu">آية اليوم</div><p style="margin-top:6px;line-height:2">${AYAT[new Date().getDate()%AYAT.length]}</p></div>${offline?'<p class="mu">⚠️ المزامنة غير متاحة، الأعداد محفوظة على جهازك.</p>':''}`}
+function rank(){const lst=rankList(users,period),idx=lst.findIndex(u=>u.id===uid);
+ const P=[['day','اليوم'],['week','الأسبوع'],['month','الشهر'],['all','الإجمالي']];
+ const top=lst.slice(0,3),ord=[top[1],top[0],top[2]];
+ return `<h2>المنافسة في الخير</h2><div class="chips" style="margin-bottom:12px">${P.map(p=>`<button class="chip ${period===p[0]?'on':''}" onclick="period='${p[0]}';render()">${p[1]}</button>`).join('')}</div>
+${lst.length?`<div class="pod">${ord.map((u,i)=>u?`<div class="${i==1?'p1':''}">${['🥈','🥇','🥉'][i]}<br><b>${esc(shown(u))}</b><div class="mu">${fmt(u.s)}</div></div>`:'<div></div>').join('')}</div>`:'<p class="mu">لا مشاركين بعد.</p>'}
+<div class="card">${lst.map((u,i)=>`<div class="row ${u.id===uid?'me':''}"><span class="rk">${fmt(i+1)}</span><b>${esc(shown(u))}</b><span>${fmt(u.s)}</span></div>`).join('')}</div>
+${idx>0?`<p class="mu" style="text-align:center">يفصلك ${fmt(lst[idx-1].s-lst[idx].s)} عن من يسبقك. ثابر بلا ضغط 🤍</p>`:''}`}
+function groupsV(){
+ if(gview){const g=groups.find(x=>x.id===gview);if(!g)return'<p>غير موجودة</p>';
+  const mem=users.filter(u=>(g.members||[]).includes(u.id));const lst=rankList(mem,'day').sort((a,b)=>b.s-a.s);const tot=mem.reduce((s,u)=>s+today(u),0);const gt=g.goal||100000;
+  return `<button class="chip" onclick="gview=null;render()">← رجوع</button><h2 style="margin-top:12px">${esc(g.name)}</h2><p class="mu">${esc(g.desc||'')}</p>
+<div class="card hero"><small>إنجاز المجموعة اليوم</small><div class="big">${fmt(tot)}</div><div class="bar"><i style="width:${Math.min(100,tot/gt*100)}%"></i></div><small>الهدف ${fmt(gt)} · الرمز: <b>${esc(g.id)}</b></small></div>
+<div class="card">${lst.map((u,i)=>`<div class="row ${u.id===uid?'me':''}"><span class="rk">${fmt(i+1)}</span><b>${esc(shown(u))}</b><span>${fmt(u.s)}</span></div>`).join('')||'<p class="mu">لا أعضاء</p>'}</div>
+<div class="card"><h2>التشجيع</h2><div class="chips">${['أكمل، لا تتوقف','بارك الله في همتك','جعل الله استغفارك سببًا للخير'].map(m=>`<button class="chip" onclick="encourage('${gview}','${m}')">${m}</button>`).join('')}</div><br>
+${(g.msgs||[]).slice(-8).reverse().map(m=>`<div class="row"><b>${esc(m.n)}</b><span class="mu">${esc(m.t)}</span></div>`).join('')}</div>`}
+ const mine=groups.filter(g=>(g.members||[]).includes(uid));
+ return `<h2>المجموعات</h2>${mine.map(g=>`<div class="card" onclick="gview='${g.id}';render()"><b>${esc(g.name)}</b><div class="mu">${fmt((g.members||[]).length)} عضو · ${esc(g.desc||'')}</div></div>`).join('')||'<p class="mu">لم تنضم لمجموعة بعد.</p>'}
+<div class="card"><b>إنشاء مجموعة</b><input id="gn" placeholder="اسم المجموعة (مثل: رفقة الاستغفار)"><input id="gd" placeholder="وصف قصير"><input id="gg" type="number" placeholder="الهدف اليومي الجماعي (100000)"><br><button class="btn" onclick="mkGroup()">إنشاء</button></div>
+<div class="card"><b>انضمام برمز</b><input id="gc" placeholder="رمز المجموعة"><br><button class="btn alt" onclick="joinGroup()">انضم</button></div>
+<b>مجموعات عامة</b>${groups.filter(g=>!(g.members||[]).includes(uid)&&g.pub!==false).map(g=>`<div class="row"><b>${esc(g.name)}</b><button class="chip" onclick="joinGroup('${g.id}')">انضم</button></div>`).join('')}`}
+async function mkGroup(){const n=$('#gn').value.trim();if(!n)return toast('اكتب اسمًا');const id=Math.random().toString(36).slice(2,7).toUpperCase();
+ try{await db.collection('groups').doc(id).set({name:n,desc:$('#gd').value.trim(),goal:+$('#gg').value||100000,owner:uid,members:[uid],msgs:[],pub:true});toast('تم إنشاء المجموعة، الرمز: '+id)}catch(e){toast('تعذر الإنشاء')}}
+async function joinGroup(c){c=(c||$('#gc').value).trim().toUpperCase();const g=groups.find(x=>x.id===c);if(!g)return toast('رمز غير صحيح');
+ try{await db.collection('groups').doc(c).update({members:[...new Set([...(g.members||[]),uid])]});toast('تم الانضمام')}catch(e){toast('تعذر الانضمام')}}
+async function encourage(id,t){const g=groups.find(x=>x.id===id);try{await db.collection('groups').doc(id).update({msgs:[...(g.msgs||[]),{n:shown({...me,id:uid}),t}].slice(-50)});toast('وصلت رسالتك 🤍')}catch(e){toast('تعذر الإرسال')}}
+function fruits(){const l=posts.filter(p=>cat==='الكل'||p.cat===cat).sort((a,b)=>b.ts-a.ts);
+ return `<h2>ثمار الاستغفار</h2><div class="card"><textarea id="pt" rows="3" maxlength="600" placeholder="شارك تجربة أو تأملًا... (تجربة شخصية وليست وعدًا مؤكدًا)"></textarea>
+<select id="pc">${CATS.map(c=>`<option>${c}</option>`).join('')}</select><label class="mu"><input type="checkbox" id="pa" style="width:auto"> انشر دون اسم</label><br><button class="btn" onclick="post()">نشر</button></div>
+<div class="chips" style="margin-bottom:12px">${['الكل',...CATS].map(c=>`<button class="chip ${cat===c?'on':''}" onclick="cat='${c}';render()">${c}</button>`).join('')}</div>
+${l.map(p=>`<div class="card"><div style="display:flex;justify-content:space-between"><b>${esc(p.anon?'مجهول':p.name)}</b><span class="tag">${esc(p.cat)}</span></div><div class="mu">${new Date(p.ts).toLocaleDateString('ar')}</div><p style="margin:8px 0;white-space:pre-wrap;line-height:1.8">${esc(p.text)}</p>
+<div class="chips" style="justify-content:flex-start"><button class="chip" onclick="like('${p.id}')">${(p.likes||[]).includes(uid)?'❤️':'🤍'} ${fmt((p.likes||[]).length)}</button><button class="chip" onclick="cm('${p.id}')">💬 ${fmt((p.cms||[]).length)}</button><button class="chip" onclick="rep('${p.id}')">⚑ إبلاغ</button></div>
+${(p.cms||[]).map(c=>`<div class="row"><b>${esc(c.n)}</b><span class="mu">${esc(c.t)}</span></div>`).join('')}</div>`).join('')||'<p class="mu">كن أول من يشارك.</p>'}`}
+async function post(){const t=$('#pt').value.trim();if(t.length<5)return toast('اكتب نصًا أطول');const id='p'+Date.now()+uid.slice(-3);
+ try{await db.collection('posts').doc(id).set({uid,name:me.name,text:t,cat:$('#pc').value,ts:Date.now(),anon:$('#pa').checked,likes:[],cms:[],reports:[]});toast('تم النشر')}catch(e){toast('تعذر النشر')}}
+async function like(id){const p=posts.find(x=>x.id===id),l=p.likes||[];try{await db.collection('posts').doc(id).update({likes:l.includes(uid)?l.filter(x=>x!==uid):[...l,uid]})}catch(e){}}
+async function cm(id){const t=prompt('تعليقك (بأدب وتشجيع):');if(!t||!t.trim())return;const p=posts.find(x=>x.id===id);try{await db.collection('posts').doc(id).update({cms:[...(p.cms||[]),{n:me.name,t:t.trim().slice(0,200)}]})}catch(e){}}
+async function rep(id){const p=posts.find(x=>x.id===id);try{await db.collection('posts').doc(id).update({reports:[...new Set([...(p.reports||[]),uid])]});toast('شكرًا، تم الإبلاغ')}catch(e){}}
+function meV(){const k=Object.keys(me.days||{}).length,avg=k?Math.round(me.total/k):0;
+ const bars=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));return(me.days||{})[dkey(d)]||0});const mx=Math.max(1,...bars);
+ return `<h2>حسابي</h2><div class="card hero"><div style="font-size:42px">🌙</div><b style="font-size:20px">${esc(me.name)}</b><br><small>انضممت ${new Date(me.joined).toLocaleDateString('ar')}</small></div>
+<div class="card"><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center">${[['الإجمالي',me.total],['هذا الأسبوع',sumDays(me,7)],['هذا الشهر',sumDays(me,30)],['أمس',sumDays({days:me.days},2)-today(me)],['أفضل يوم',best(me)],['المتوسط اليومي',avg]].map(a=>`<div><b>${fmt(a[1])}</b><div class="mu">${a[0]}</div></div>`).join('')}</div>
+<div style="display:flex;gap:6px;align-items:flex-end;height:80px;margin-top:16px">${bars.map(b=>`<div style="flex:1;background:var(--g2);border-radius:6px;height:${Math.max(4,b/mx*100)}%"></div>`).join('')}</div><div class="mu" style="text-align:center">آخر ٧ أيام</div></div>
+<div class="card"><b>الإعدادات</b><input id="en" value="${esc(me.name)}" maxlength="24"><input id="eg" type="number" value="${me.goal}" placeholder="الهدف اليومي">
+<label class="mu"><input type="checkbox" id="ea" style="width:auto" ${me.anon?'checked':''}> اسم مستعار في الترتيب</label><br><label class="mu"><input type="checkbox" id="eh" style="width:auto" ${me.hidden?'checked':''}> إخفائي من الترتيب العام</label><br><br><button class="btn" onclick="saveMe()">حفظ</button></div>
+<button class="btn alt" onclick="toggleTheme()">تبديل المظهر (فاتح / داكن)</button><br><button class="btn alt" onclick="logout()">تسجيل الخروج</button><br><div class="card mu"><b>قواعد المجتمع</b><br>• المنافسة في الخير لا التفاخر<br>• لا تقلل من أعداد الآخرين<br>• احترم الخصوصية ولا تنشر ادعاءات دينية غير موثقة<br>• التجارب الشخصية ليست وعودًا مؤكدة<br>• لا إساءة ولا تنمر</div>`}
+function saveMe(){me.name=$('#en').value.trim()||me.name;me.goal=+$('#eg').value||1000;me.anon=$('#ea').checked;me.hidden=$('#eh').checked;persist();toast('تم الحفظ');render()}
+async function connect(mode,name){
+ try{const B=await Backend.open(mode);db=B.db;uid=B.uid;localStorage.setItem('ist_mode',mode);
+  if(!me)me={...blank(),name:name||B.name||'مستغفر'};
+  db.collection('users').onSnapshot(s=>{users=s.docs.map(x=>({id:x.id,...x.data()}));const m=users.find(u=>u.id===uid);
+   if(m&&(m.total||0)>(me.total||0)){me={...blank(),...m};delete me.id;saveLocal()}render()},()=>{offline=true});
+  db.collection('groups').onSnapshot(s=>{groups=s.docs.map(x=>({id:x.id,...x.data()}));if(tab==='groups')render()});
+  db.collection('posts').onSnapshot(s=>{posts=s.docs.map(x=>({id:x.id,...x.data()})).filter(p=>(p.reports||[]).length<3);if(tab==='fruits'&&document.activeElement.tagName!=='TEXTAREA')render()});
+  persist();
+ }catch(e){toast('تعذر تسجيل الدخول');offline=true}
+ render()}
+me=loadLocal();render();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+{const m=localStorage.getItem('ist_mode');if(m)connect(m)}
+</script>
+</body>
+</html>
