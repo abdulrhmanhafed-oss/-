@@ -37,7 +37,7 @@ const Backend=(()=>{
   if(!fb){
    if(mode==='register'||mode==='login'||mode==='account')return localAccount(mode,c);
    let id=localStorage.getItem('ist_uid');if(!id){id='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);localStorage.setItem('ist_uid',id)}
-   return{uid:id,db:local()};
+   return{uid:id,name:c&&c.user,db:local()};
   }
   const v='10.12.2',b='https://www.gstatic.com/firebasejs/'+v+'/';
   await load(b+'firebase-app-compat.js');await load(b+'firebase-auth-compat.js');await load(b+'firebase-firestore-compat.js');
@@ -56,9 +56,9 @@ const Backend=(()=>{
     if(cap){const r=await window.Capacitor.Plugins.FirebaseAuthentication.signInWithGoogle();
      await a.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(r.credential.idToken));u=a.currentUser}
     else u=(await a.signInWithPopup(new firebase.auth.GoogleAuthProvider())).user;
-   }else throw new Error('no session');
+   }else if(mode==='guest'&&c){u=(await a.signInAnonymously()).user}else throw new Error('no session');
   }
-  return{uid:u.uid,name:u.displayName||(u.email||'').split('@')[0],un:(u.email||'').split('@')[0],db:firebase.firestore()};
+  return{uid:u.uid,name:u.displayName||(u.email||'').split('@')[0]||(c&&c.user)||'',un:(u.email||'').split('@')[0],db:firebase.firestore()};
  }
  async function reauth(pw){if(!window.FIREBASE_CONFIG){const A=rdA(),u=sess();if(!u||!A[u]||A[u].h!==await hash(pw||'',A[u].salt))throw new Error('كلمة السر غير صحيحة');return}const u=firebase.auth().currentUser;if(!u)throw new Error('لا توجد جلسة');if(u.providerData.some(x=>x.providerId==='password'))await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,pw||''))}
  async function removeUser(){if(!window.FIREBASE_CONFIG){const A=rdA(),u=sess();delete A[u];localStorage.setItem('ist_accts',JSON.stringify(A));return}await firebase.auth().currentUser.delete()}
