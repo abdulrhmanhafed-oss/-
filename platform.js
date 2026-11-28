@@ -7,8 +7,10 @@ const Backend=(()=>{
   const snap=c=>{const o=rd(c);return{docs:Object.keys(o).map(id=>({id,data:()=>o[id]}))}};
   return{collection:c=>({
    onSnapshot(next){(L[c]=L[c]||[]).push(()=>next(snap(c)));next(snap(c))},
+   where(f,o,v){const b=this;return{onSnapshot(n){b.onSnapshot(s=>n({docs:s.docs.filter(d=>d.data()[f]===v)}))}}},
    doc:id=>({
     async set(d){const o=rd(c);o[id]=d;wr(c,o)},
+    async delete(){const o=rd(c);delete o[id];wr(c,o)},
     async update(d){const o=rd(c);o[id]={...(o[id]||{}),...d};wr(c,o)}})})}};
  const load=u=>new Promise((r,j)=>{const e=document.createElement('script');e.src=u;e.onload=r;e.onerror=j;document.head.appendChild(e)});
  const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -17,7 +19,7 @@ const Backend=(()=>{
  const rdA=()=>{try{return JSON.parse(localStorage.getItem('ist_accts'))||{}}catch(e){return{}}};
  async function localAccount(mode,c){
   const A=rdA();
-  if(mode==='account'&&!c){const u=localStorage.getItem('ist_session');if(!u||!A[u])throw new Error('no session');return{uid:A[u].uid,name:u,db:local()}}
+  if(mode==='account'&&!c){const u=localStorage.getItem('ist_session');if(!u||!A[u])throw new Error('no session');return{uid:A[u].uid,name:u,un:u,db:local()}}
   const u=c.user.toLowerCase();
   if(mode==='register'){
    if(A[u])throw new Error('اسم المستخدم مستخدم، اختر اسمًا آخر');
@@ -27,7 +29,7 @@ const Backend=(()=>{
    if(!A[u]||A[u].h!==await hash(c.pass,A[u].salt))throw new Error('اسم المستخدم أو كلمة السر غير صحيحة');
   }
   localStorage.setItem('ist_session',u);
-  return{uid:A[u].uid,name:u,db:local()};
+  return{uid:A[u].uid,name:u,un:u,db:local()};
  }
  async function open(mode,c){
   const fb=window.FIREBASE_CONFIG;
@@ -54,7 +56,7 @@ const Backend=(()=>{
     else u=(await a.signInWithPopup(new firebase.auth.GoogleAuthProvider())).user;
    }else throw new Error('no session');
   }
-  return{uid:u.uid,name:u.displayName||(u.email||'').split('@')[0],db:firebase.firestore()};
+  return{uid:u.uid,name:u.displayName||(u.email||'').split('@')[0],un:(u.email||'').split('@')[0],db:firebase.firestore()};
  }
  return{open};
 })();
