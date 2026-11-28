@@ -19,10 +19,14 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Check required files
         run: |
           test -f google-services.json || (echo "MISSING google-services.json" && exit 1)
           test -f debug.keystore || (echo "MISSING debug.keystore" && exit 1)
+          test -f icon-512.png || (echo "MISSING icon-512.png" && exit 1)
       - name: Remove Google plugin (basic only)
         if: matrix.variant == 'basic'
         run: |
@@ -41,6 +45,27 @@ jobs:
       - name: Permissions
         run: |
           sed -i 's#</manifest>#<uses-permission android:name="android.permission.RECORD_AUDIO" /><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" /><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" /><uses-permission android:name="android.permission.POST_NOTIFICATIONS" /></manifest>#' android/app/src/main/AndroidManifest.xml
+      - name: App icon
+        run: |
+          pip install pillow
+          python3 - <<'PY'
+          from PIL import Image,ImageDraw
+          import glob,os
+          R='android/app/src/main/res/'
+          src=Image.open('icon-512.png').convert('RGBA')
+          bg=(252,249,241,255)
+          for d,s,f in [('mdpi',48,108),('hdpi',72,162),('xhdpi',96,216),('xxhdpi',144,324),('xxxhdpi',192,432)]:
+              p=R+'mipmap-'+d+'/'
+              if not os.path.isdir(p): continue
+              ic=src.resize((s,s),Image.LANCZOS);ic.save(p+'ic_launcher.png')
+              m=Image.new('L',(s*4,s*4),0);ImageDraw.Draw(m).ellipse((0,0,s*4-1,s*4-1),fill=255);m=m.resize((s,s),Image.LANCZOS)
+              r=Image.new('RGBA',(s,s),(0,0,0,0));r.paste(ic,(0,0),m);r.save(p+'ic_launcher_round.png')
+              fg=Image.new('RGBA',(f,f),(0,0,0,0));k=int(f*0.62);fg.paste(src.resize((k,k),Image.LANCZOS),((f-k)//2,(f-k)//2));fg.save(p+'ic_launcher_foreground.png')
+          for fp in glob.glob(R+'drawable*/splash.png'):
+              w,h=Image.open(fp).size;im=Image.new('RGBA',(w,h),bg);k=int(min(w,h)*0.4);im.paste(src.resize((k,k),Image.LANCZOS),((w-k)//2,(h-k)//2));im.convert('RGB').save(fp)
+          bgx=R+'values/ic_launcher_background.xml'
+          if os.path.exists(bgx): open(bgx,'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#FCF9F1</color>\n</resources>\n')
+          PY
       - run: npx cap sync android
       - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
