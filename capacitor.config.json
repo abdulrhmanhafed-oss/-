@@ -1,1 +1,14 @@
-{"appId":"com.istighfar.app","appName":"استغفار","webDir":"www","server":{"androidScheme":"https"}}
+{
+  "appId": "com.istighfar.app",
+  "appName": "استغفار",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": ["google.com"]
+    }
+  }
+}
