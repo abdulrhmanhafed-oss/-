@@ -16,10 +16,11 @@ const Backend=(()=>{
  const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
  async function hash(p,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);
   return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:100000},k,256))}
+ const sess=()=>sessionStorage.getItem('ist_session')||localStorage.getItem('ist_session');
  const rdA=()=>{try{return JSON.parse(localStorage.getItem('ist_accts'))||{}}catch(e){return{}}};
  async function localAccount(mode,c){
   const A=rdA();
-  if(mode==='account'&&!c){const u=localStorage.getItem('ist_session');if(!u||!A[u])throw new Error('no session');return{uid:A[u].uid,name:u,un:u,db:local()}}
+  if(mode==='account'&&!c){const u=sess();if(!u||!A[u])throw new Error('no session');return{uid:A[u].uid,name:u,un:u,db:local()}}
   const u=c.user.toLowerCase();
   if(mode==='register'){
    if(A[u])throw new Error('اسم المستخدم مستخدم، اختر اسمًا آخر');
@@ -28,7 +29,7 @@ const Backend=(()=>{
   }else{
    if(!A[u]||A[u].h!==await hash(c.pass,A[u].salt))throw new Error('اسم المستخدم أو كلمة السر غير صحيحة');
   }
-  localStorage.setItem('ist_session',u);
+  (c&&c.remember===false?sessionStorage:localStorage).setItem('ist_session',u);
   return{uid:A[u].uid,name:u,un:u,db:local()};
  }
  async function open(mode,c){
@@ -42,6 +43,7 @@ const Backend=(()=>{
   await load(b+'firebase-app-compat.js');await load(b+'firebase-auth-compat.js');await load(b+'firebase-firestore-compat.js');
   if(!firebase.apps.length)firebase.initializeApp(fb);
   const a=firebase.auth();
+  try{await a.setPersistence(c&&c.remember===false?firebase.auth.Auth.Persistence.SESSION:firebase.auth.Auth.Persistence.LOCAL)}catch(e){}
   await new Promise(r=>{const un=a.onAuthStateChanged(()=>{un();r()})});
   let u=a.currentUser;
   if(!u){
@@ -58,5 +60,7 @@ const Backend=(()=>{
   }
   return{uid:u.uid,name:u.displayName||(u.email||'').split('@')[0],un:(u.email||'').split('@')[0],db:firebase.firestore()};
  }
- return{open};
+ async function reauth(pw){if(!window.FIREBASE_CONFIG){const A=rdA(),u=sess();if(!u||!A[u]||A[u].h!==await hash(pw||'',A[u].salt))throw new Error('كلمة السر غير صحيحة');return}const u=firebase.auth().currentUser;if(!u)throw new Error('لا توجد جلسة');if(u.providerData.some(x=>x.providerId==='password'))await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,pw||''))}
+ async function removeUser(){if(!window.FIREBASE_CONFIG){const A=rdA(),u=sess();delete A[u];localStorage.setItem('ist_accts',JSON.stringify(A));return}await firebase.auth().currentUser.delete()}
+ return{open,reauth,removeUser};
 })();
