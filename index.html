@@ -34,6 +34,7 @@ h2{font-size:18px;margin:6px 0 12px}
 .row:last-child{border:0}.row b{flex:1}.rk{width:30px;text-align:center;font-weight:800;color:var(--gold)}
 .row.me{background:rgba(40,106,86,.1);border-radius:12px;padding:10px}
 .mu{color:var(--mu);font-size:13px}
+html,body{overflow-x:hidden;max-width:100%}.pod div{min-width:0;overflow:hidden}.pod b,.row b{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row b{flex:1}
 input,textarea,select{width:100%;border:1px solid var(--ln);background:var(--bg);color:var(--tx);border-radius:12px;padding:11px;font-size:15px;margin:5px 0}
 nav{position:fixed;bottom:0;inset-inline:0;background:var(--card);border-top:1px solid var(--ln);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
 nav button{flex:1;background:none;border:0;color:var(--mu);font-size:12px;padding:6px;cursor:pointer}
@@ -52,7 +53,7 @@ nav button.on{color:var(--g2);font-weight:800}nav span{display:block;font-size:2
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=n=>Number(n||0).toLocaleString('ar-EG');
+const fmt=n=>Number(n||0).toLocaleString('en-US');
 const dkey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const AYAT=['﴿فَقُلْتُ اسْتَغْفِرُوا رَبَّكُمْ إِنَّهُ كَانَ غَفَّارًا﴾','«أستغفر الله العظيم وأتوب إليه»','﴿وَمَا كَانَ اللَّهُ مُعَذِّبَهُمْ وَهُمْ يَسْتَغْفِرُونَ﴾','«رب اغفر لي وتب علي إنك أنت التواب الرحيم»'];
 const TABS=[['home','🌙','الرئيسية'],['rank','🏆','المنافسة'],['groups','👥','المجموعات'],['fruits','🌿','الثمار'],['me','👤','حسابي']];
